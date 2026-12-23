@@ -66,6 +66,8 @@ class AdminSplitDateTime(BaseAdminSplitDateTime):
 
 
 class BaseRangeFilter(admin.filters.FieldListFilter):  # pylint: disable=abstract-method
+    _assets_request_key = "DJANGO_RANGEFILTER_ASSETS_RENDERED"
+
     def __init__(self, field, request, params, model, model_admin, field_path):
         self.lookup_kwarg_gte = "{0}__range__gte".format(field_path)
         self.lookup_kwarg_lte = "{0}__range__lte".format(field_path)
@@ -109,6 +111,18 @@ class BaseRangeFilter(admin.filters.FieldListFilter):  # pylint: disable=abstrac
 
     def get_form(self, _request):
         raise NotImplementedError()
+
+    @property
+    def should_render_assets(self):
+        if self.request is not None:
+            if getattr(self.request, self._assets_request_key, False):
+                return False
+            setattr(self.request, self._assets_request_key, True)
+            return True
+        if getattr(self, "_assets_rendered", False):
+            return False
+        self._assets_rendered = True
+        return True
 
 
 class DateRangeFilter(BaseRangeFilter):

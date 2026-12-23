@@ -1,6 +1,8 @@
 {% load i18n rangefilter_compat %}
+{% with render_assets=spec.should_render_assets %}
 <details data-filter-title="{{ title }}" open>
 <summary>{% blocktranslate with filter_title=title %} By {{ filter_title }} {% endblocktranslate %}</summary>
+{% if render_assets %}
 <link rel="stylesheet" type="text/css" href="{% static 'admin/css/widgets.css' %}">
 <style nonce="{{ spec.request.csp_nonce }}">
     {% default_css_vars_if_needed %}
@@ -73,6 +75,7 @@ Force load jsi18n, issues #5
 https://github.com/django/django/blob/stable/1.10.x/django/contrib/admin/templates/admin/change_list.html#L7
 {% endcomment %}
 <script type="text/javascript" src="{% url 'admin:jsi18n' %}"></script>
+{% endif %}
 <script type="text/javascript" nonce="{{ spec.request.csp_nonce }}">
     django.jQuery('document').ready(function () {
         django.jQuery('.admindatefilter #{{ choices.0.system_name }}-form input[type="submit"]').click(function(event) {
@@ -118,6 +121,7 @@ https://github.com/django/django/blob/stable/1.10.x/django/contrib/admin/templat
     // Django 2.1
     //  https://github.com/silentsokolov/django-admin-rangefilter/issues/21
     {% endcomment %}
+    {% if render_assets %}
     function embedScript(url) {
         return new Promise(function pr(resolve, reject) {
             var newScript = document.createElement("script");
@@ -147,6 +151,7 @@ https://github.com/django/django/blob/stable/1.10.x/django/contrib/admin/templat
             });
         }
     });
+    {% endif %}
 </script>
 {% block quick-select-choices %}{% endblock %}
 <div class="admindatefilter">
@@ -162,3 +167,4 @@ https://github.com/django/django/blob/stable/1.10.x/django/contrib/admin/templat
     </form>
 </div>
 </details>
+{% endwith %}

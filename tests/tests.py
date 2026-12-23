@@ -1320,3 +1320,45 @@ class QuickSelectFacetsTestCase(TestCase):
         self.assertIn("Any date (2)", displays)
         self.assertIn("No date (1)", displays)
         self.assertIn("Has date (1)", displays)
+
+    def test_multiple_range_filters_render_shared_assets_once_per_request(self):
+        from types import ModuleType
+
+        from django.contrib.admin.templatetags.admin_list import admin_list_filter
+        from django.urls import path
+
+        class TwoDateRangeAdmin(ModelAdmin):
+            list_filter = (
+                ("created_at", DateRangeFilter),
+                ("created_at", DateTimeRangeFilter),
+            )
+            ordering = ("-id",)
+
+        urlconf = ModuleType("rangefilter_test_urlconf")
+        urlconf.urlpatterns = [path("admin/", site.urls)]
+        modeladmin = TwoDateRangeAdmin(RangeModelDT, site)
+
+        with override_settings(ROOT_URLCONF=urlconf):
+            request1 = RequestFactory().get("/")
+            request1.user = self.user
+            cl1 = modeladmin.get_changelist_instance(request1)
+            specs1 = cl1.get_filters(request1)[0]
+            self.assertEqual(len(specs1), 2)
+            rendered1 = "".join(admin_list_filter(cl1, spec) for spec in specs1)
+
+            self.assertEqual(rendered1.count("admin/css/widgets.css"), 1)
+            self.assertEqual(rendered1.count("admin/jsi18n/"), 1)
+            self.assertEqual(rendered1.count("function embedScript(url)"), 1)
+            self.assertEqual(rendered1.count('<div class="admindatefilter">'), 2)
+
+            # A distinct request still renders the shared assets once (no cross-request leak).
+            request2 = RequestFactory().get("/")
+            request2.user = self.user
+            cl2 = modeladmin.get_changelist_instance(request2)
+            specs2 = cl2.get_filters(request2)[0]
+            rendered2 = "".join(admin_list_filter(cl2, spec) for spec in specs2)
+
+            self.assertEqual(rendered2.count("admin/css/widgets.css"), 1)
+            self.assertEqual(rendered2.count("admin/jsi18n/"), 1)
+            self.assertEqual(rendered2.count("function embedScript(url)"), 1)
+            self.assertEqual(rendered2.count('<div class="admindatefilter">'), 2)
