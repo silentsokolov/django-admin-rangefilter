@@ -83,6 +83,7 @@ class BaseRangeFilter(admin.filters.FieldListFilter):  # pylint: disable=abstrac
 
         self.request = request
         self.model_admin = model_admin
+        self._assets_rendered = False
         self.form = self.get_form(request)
 
     def _get_default_title(self, request, model_admin, field_path):
