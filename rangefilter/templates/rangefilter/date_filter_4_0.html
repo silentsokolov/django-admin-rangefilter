@@ -31,13 +31,8 @@
         margin-right: 4px;
         display: none;
     }
-    .calendarbox {
+    .calendarbox, .clockbox {
         z-index: 1100;
-    }
-    .clockbox {
-        z-index: 1100;
-        margin-left: -8em !important;
-        margin-top: 5em !important;
     }
     .admindatefilter .datetimeshortcuts {
         font-size: 0;
@@ -52,10 +47,7 @@
         padding-left: 4px;
     }
     @media (min-width: 768px) {
-        .calendarbox {
-            margin-left: -16em !important;
-            margin-top: 9em !important;
-        }
+        {% include "rangefilter/date_filter_popup_styles.html" %}
     }
     @media (max-width: 767px) {
         .calendarbox {

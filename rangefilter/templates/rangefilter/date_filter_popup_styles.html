@@ -1,0 +1,11 @@
+{% load i18n %}
+{% get_current_language_bidi as bidi %}
+{# In RTL, undo the left offsets from Django's DateTimeShortcuts at the left sidebar. #}
+div.calendarbox {
+    margin-left: {{ bidi|yesno:"180px,-16em" }} !important;
+    margin-top: 9em !important;
+}
+div.clockbox {
+    margin-left: {{ bidi|yesno:"110px,-8em" }} !important;
+    margin-top: 5em !important;
+}

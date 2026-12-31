@@ -18,16 +18,10 @@
         margin-right: 4px;
         display: none;
     }
-    .calendarbox {
+    .calendarbox, .clockbox {
         z-index: 1100;
-        margin-left: -16em !important;
-        margin-top: 9em !important;
     }
-    .clockbox {
-        z-index: 1100;
-        margin-left: -8em !important;
-        margin-top: 5em !important;
-    }
+    {% include "rangefilter/date_filter_popup_styles.html" %}
     .admindatefilter .datetimeshortcuts {
         font-size: 0;
     }
